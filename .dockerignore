@@ -1,0 +1,9 @@
+.git
+.venv
+reports
+demo
+jenkins
+scripts
+tests
+__pycache__
+*.pyc

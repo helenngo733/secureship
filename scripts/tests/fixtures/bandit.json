@@ -1,0 +1,4 @@
+{"errors": [], "results": [
+ {"filename": "app/app.py", "line_number": 52, "issue_severity": "HIGH", "issue_confidence": "HIGH", "issue_text": "subprocess call with shell=True identified, security issue.", "test_id": "B602", "test_name": "subprocess_popen_with_shell_equals_true"},
+ {"filename": "app/app.py", "line_number": 70, "issue_severity": "HIGH", "issue_confidence": "MEDIUM", "issue_text": "A Flask app appears to be run with debug=True.", "test_id": "B201", "test_name": "flask_debug_true"},
+ {"filename": "app/app.py", "line_number": 5, "issue_severity": "LOW", "issue_confidence": "HIGH", "issue_text": "Consider possible security implications associated with the subprocess module.", "test_id": "B404", "test_name": "blacklist"}]}

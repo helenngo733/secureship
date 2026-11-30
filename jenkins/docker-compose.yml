@@ -1,0 +1,19 @@
+# Starts Jenkins for the SecureShip pipeline.
+#   cd jenkins && docker compose up -d --build
+#   Jenkins UI: http://localhost:8080
+services:
+  jenkins:
+    build: .
+    container_name: secureship-jenkins
+    user: root                      # lab only - lets Jenkins use the Docker socket
+    ports:
+      - "8080:8080"                 # Jenkins web UI + webhook endpoint
+    volumes:
+      - jenkins_home:/var/jenkins_home              # jobs, credentials, Trivy DB cache survive restarts
+      - /var/run/docker.sock:/var/run/docker.sock   # Jenkins drives the HOST's Docker
+    extra_hosts:
+      - "host.docker.internal:host-gateway"         # lets the pipeline curl the deployed app (Linux too)
+    restart: unless-stopped
+
+volumes:
+  jenkins_home:

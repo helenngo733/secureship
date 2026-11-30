@@ -1,0 +1,4 @@
+{"SchemaVersion": 2, "ArtifactName": "secureship:2", "Results": [
+ {"Target": "secureship:2 (debian 12)", "Class": "os-pkgs", "Type": "debian", "Vulnerabilities": [
+  {"VulnerabilityID": "CVE-2024-9999", "PkgName": "libc6", "InstalledVersion": "2.36", "FixedVersion": "2.36-9", "Severity": "LOW", "Title": "glibc: example low"}]},
+ {"Target": "Python", "Class": "lang-pkgs", "Type": "python-pkg"}]}

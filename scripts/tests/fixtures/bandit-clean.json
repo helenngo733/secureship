@@ -1,0 +1,2 @@
+{"errors": [], "results": [
+ {"filename": "app/app.py", "line_number": 5, "issue_severity": "LOW", "issue_confidence": "HIGH", "issue_text": "Consider possible security implications associated with the subprocess module.", "test_id": "B404", "test_name": "blacklist"}]}

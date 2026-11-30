@@ -1,0 +1,6 @@
+{"SchemaVersion": 2, "ArtifactName": "secureship:1", "Results": [
+ {"Target": "secureship:1 (debian 10.13)", "Class": "os-pkgs", "Type": "debian", "Vulnerabilities": [
+  {"VulnerabilityID": "CVE-2023-0001", "PkgName": "openssl", "InstalledVersion": "1.1.1n-0+deb10u3", "FixedVersion": "1.1.1n-0+deb10u4", "Severity": "CRITICAL", "Title": "openssl: example critical"},
+  {"VulnerabilityID": "CVE-2023-0002", "PkgName": "zlib1g", "InstalledVersion": "1:1.2.11", "FixedVersion": "1:1.2.11-1", "Severity": "MEDIUM", "Title": "zlib: example medium"}]},
+ {"Target": "Python", "Class": "lang-pkgs", "Type": "python-pkg", "Vulnerabilities": [
+  {"VulnerabilityID": "CVE-2021-33503", "PkgName": "urllib3", "InstalledVersion": "1.26.4", "FixedVersion": "1.26.5", "Severity": "HIGH", "Title": "urllib3: ReDoS in URL authority parsing"}]}]}

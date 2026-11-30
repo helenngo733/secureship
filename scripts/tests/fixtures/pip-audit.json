@@ -1,0 +1,7 @@
+{"dependencies": [
+ {"name": "flask", "version": "3.0.3", "vulns": []},
+ {"name": "urllib3", "version": "1.26.4", "vulns": [
+  {"id": "PYSEC-2021-108", "fix_versions": ["1.26.5"], "aliases": ["CVE-2021-33503"], "description": "An issue was discovered in urllib3 before 1.26.5. When provided with a URL containing many @ characters in the authority component..."}]},
+ {"name": "requests", "version": "2.25.1", "vulns": [
+  {"id": "GHSA-j8r2-6x86-q33q", "fix_versions": ["2.31.0"], "aliases": ["CVE-2023-32681"], "description": "Requests leaks Proxy-Authorization header to destination servers."}]}],
+ "fixes": []}

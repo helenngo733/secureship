@@ -1,0 +1,7 @@
+# INTENTIONALLY VULNERABLE pins for the "before" demo.
+# requests 2.31.0 and urllib3 1.26.18 have known CVEs that pip-audit reports.
+# (Old enough to be flagged, new enough to run on Python 3.12+.)
+Flask==3.0.3
+gunicorn==23.0.0
+requests==2.31.0
+urllib3==1.26.18

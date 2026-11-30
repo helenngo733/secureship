@@ -1,0 +1,4 @@
+# Tools used only by the pipeline (not shipped in the image)
+pytest
+bandit
+pip-audit
