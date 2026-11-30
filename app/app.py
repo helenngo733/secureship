@@ -1,9 +1,9 @@
-"""SecureShip demo app -- INTENTIONALLY VULNERABLE version.
+"""SecureShip demo app -- FIXED version.
 
-This is the "before" version used in the demo. It contains two problems that
-Bandit will catch (shell=True command injection, debug=True), and the
-requirements.txt pins old libraries that pip-audit and Trivy will catch.
-The fixed version lives in demo/fixed/.
+Copy this over app/app.py for the "after" commit in the demo.
+Changes vs. the vulnerable version:
+  * /disk no longer uses shell=True and only accepts allow-listed folders
+  * debug mode is gone (gunicorn runs the app in the container)
 """
 import os
 import subprocess
@@ -13,13 +13,14 @@ from flask import Flask, jsonify, request
 
 app = Flask(__name__)
 
-# In-memory "database" -- fine for a class demo.
 NOTES = []
+
+# Only these folders may be checked. Anything else is rejected.
+ALLOWED_PATHS = {"/tmp", "/app", "/var/log"}
 
 
 @app.get("/health")
 def health():
-    """Used by the Jenkins deploy stage to confirm the container is up."""
     return jsonify(status="ok", version=os.environ.get("APP_VERSION", "dev"))
 
 
@@ -41,29 +42,22 @@ def add_note():
 
 @app.get("/disk")
 def disk_usage():
-    """Report disk usage of a folder.
-
-    VULNERABLE: user input goes straight into a shell command.
-    Try:  /disk?path=/tmp;cat /etc/passwd
-    Bandit flags this as B602 (HIGH severity).
-    """
     path = request.args.get("path", "/tmp")
-    output = subprocess.check_output(f"du -sh {path}", shell=True, text=True)
-    return jsonify(result=output.strip())
+    if path not in ALLOWED_PATHS:
+        return jsonify(error=f"path not allowed: {path}"), 400
+    # List form + no shell: the path is passed as ONE argument, so
+    # characters like ; | & are never interpreted by a shell.
+    result = subprocess.run(  # nosec B603 - fixed args, allow-listed input
+        ["du", "-sh", path], capture_output=True, text=True, check=False
+    )
+    return jsonify(result=result.stdout.strip())
 
 
 @app.get("/upstream")
 def upstream():
-    """Checks whether an upstream service is reachable (uses `requests`)."""
     url = os.environ.get("UPSTREAM_URL", "https://example.com")
     try:
         r = requests.get(url, timeout=3)
         return jsonify(url=url, status=r.status_code)
     except requests.RequestException as exc:
         return jsonify(url=url, error=str(exc)), 502
-
-
-if __name__ == "__main__":
-    # VULNERABLE: debug=True exposes the Werkzeug debugger (remote code
-    # execution). Bandit flags this as B201 (HIGH severity).
-    app.run(debug=True)
