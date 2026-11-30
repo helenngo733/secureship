@@ -1,7 +1,6 @@
-# Group # — SecureShip: A Security-Gated CI/CD Pipeline
-**Members:** _Name 1, Name 2, Name 3_
+# SecureShip: A Security-Gated CI/CD Pipeline
 
-## What it does
+## Problem & Solution
 Every `git push` to GitHub triggers a Jenkins pipeline that tests the app, scans the **source code**, the **Python dependencies** and the **Docker image** for vulnerabilities, and then makes one pass/fail decision.
 
 - **Blocked:** the deploy is skipped and a Webex message lists each problem and the version that fixes it.
@@ -11,9 +10,9 @@ No one has to run scanners by hand, read raw reports, or remember to check befor
 
 ## Architecture
 ```
-Developer ──git push──► GitHub ──webhook (via ngrok)──► Jenkins
-                                                         │
-   ┌─────────────────────────────────────────────────────┘
+Developer (git push) → GitHub (webhook) → ngrok → Jenkins
+                                                     |
+   ┌─────────────────────────────────────────────────┘
    ▼
  Checkout → Python setup → pytest → Bandit → pip-audit → docker build → Trivy
                                                                           │
@@ -27,18 +26,18 @@ Developer ──git push──► GitHub ──webhook (via ngrok)──► Jenk
 ```
 
 ## Technologies
-| Tool | Covered in class? | Role |
-|---|---|---|
-| GitHub + Webhooks | Yes | Source repo; sends push events to Jenkins |
-| Jenkins | Yes | Runs the pipeline (`Jenkinsfile`) |
-| Docker | Yes | Builds and runs the app image; runs Jenkins itself |
-| Python / Flask | Yes | The demo web app |
-| pytest (unit tests) | Yes | Tests the app and the gate script |
-| Webex API (bot) | Yes | Gets pass/fail notifications |
-| **Bandit** | **New** | Static analysis (SAST) of our Python code |
-| **pip-audit** | **New** | Checks `requirements.txt` against known-vulnerability databases |
-| **Trivy** | **New** | Scans the built Docker image (OS packages + Python libraries) for CVEs |
-| ngrok | New | Exposes local Jenkins so GitHub can reach the webhook |
+| Tools | Role |
+|---|---|
+| GitHub + Webhooks | Source repo; sends push events to Jenkins |
+| Jenkins | Runs the pipeline (`Jenkinsfile`) |
+| Docker | Builds and runs the app image; runs Jenkins itself |
+| Python / Flask | The demo web app |
+| pytest (unit tests) | Tests the app and the gate script |
+| Webex API (bot) | Gets pass/fail notifications |
+| **Bandit** | Static analysis (SAST) of our Python code |
+| **pip-audit** | Checks `requirements.txt` against known-vulnerability databases |
+| **Trivy** | Scans the built Docker image (OS packages + Python libraries) for CVEs |
+| ngrok | Exposes local Jenkins so GitHub can reach the webhook |
 
 ## Repository layout
 ```
@@ -55,7 +54,7 @@ jenkins/docker-compose.yml    Starts Jenkins
 demo/fixed/                   The "after" versions used to show the fix
 ```
 
-## Setup
+## Environment Setup
 **Prerequisites:** Docker Desktop (or Docker Engine), Git, a GitHub account, a Webex account, and ngrok.
 
 1. **Webex bot.** Go to developer.webex.com → My Webex Apps → Create a Bot. Copy the **bot access token**. Create a Webex space, add the bot to it, then get the **room ID** (call `GET https://webexapis.com/v1/rooms` with the bot token, or use the "List Rooms" page in the API reference).
@@ -73,7 +72,7 @@ demo/fixed/                   The "after" versions used to show the fix
    - Events: *Just the push event*
 7. **First build.** Click **Build Now** once. This lets Jenkins register the trigger and download the Trivy database, which takes about a minute. After that, every push builds automatically.
 
-## Usage / demo script
+## Usage / Demo
 1. **Run 1 ("before"):** Push any change. The gate is **BLOCKED**, and Webex shows the Bandit HIGH findings (shell injection, debug mode), the vulnerable `urllib3`/`requests`, and the Trivy CVEs in the EOL base image. The Deploy stage is skipped.
 2. **Show the exploit idea:** `/disk?path=/tmp;cat /etc/passwd` would run the second command in the vulnerable version.
 3. **Run 2 ("after"):**
@@ -85,14 +84,6 @@ demo/fixed/                   The "after" versions used to show the fix
    git commit -am "Fix: remove shell injection, upgrade deps and base image" && git push
    ```
    The gate **PASSES**, the app deploys to http://localhost:5050/health, and Webex posts 🚀.
-
-## Test the gate locally (no Jenkins needed)
-```
-pip install pytest
-pytest                                         # app + gate tests
-mkdir -p /tmp/r && cp scripts/tests/fixtures/{bandit,pip-audit,trivy}.json /tmp/r/
-python scripts/security_report.py gate --reports /tmp/r --dry-run
-```
 
 ## Security notes
 - The scanner tools are a supply-chain risk too. Trivy is pinned to v0.69.3 and checksum-verified because Trivy's own release channel was compromised in March 2026 (CVE-2026-33634).
